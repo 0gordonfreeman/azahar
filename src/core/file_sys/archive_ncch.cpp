@@ -91,9 +91,12 @@ ResultVal<std::unique_ptr<FileBackend>> NCCHArchive::OpenFile(const Path& path, 
     std::unique_ptr<FileUtil::IOFileBase> file = std::make_unique<FileUtil::NullIOFile>();
 
     if (media_type == Service::FS::MediaType::GameCard) {
-        const auto& cartridge = Core::System::GetInstance().GetCartridge();
+        std::string cartridge = Core::System::GetInstance().GetCartridge();
         if (cartridge.empty()) {
-            return ResultNotFound;
+            cartridge = Service::AM::GetTitleContentPath(media_type, title_id);
+            if (cartridge.empty()) {
+                return ResultNotFound;
+            }
         }
 
         u64 card_program_id;
